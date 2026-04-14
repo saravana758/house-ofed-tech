@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   keywords: ["task management", "dashboard", "productivity", "nextjs"],
 };
 
+import { Providers } from "@/components/Providers";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -33,7 +35,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full bg-[var(--bg-base)] text-[var(--text-primary)]">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

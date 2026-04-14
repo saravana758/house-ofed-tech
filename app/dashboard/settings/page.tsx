@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
 import PageShell from "@/components/PageShell";
 import {
   Settings,
@@ -66,18 +67,44 @@ function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 }
 
 export default function SettingsPage() {
+  const { data: session } = useSession();
   const [activeSection, setActiveSection] = useState<Section>("profile");
   const [theme, setTheme] = useState<ThemeOption>("dark");
   const [notifToggles, setNotifToggles] = useState<Record<string, boolean>>(
     Object.fromEntries(NOTIFICATION_PREFS.map((p) => [p.id, p.defaultOn]))
   );
   const [saved, setSaved] = useState(false);
-  const [profile, setProfile] = useState({ name: "John Doe", email: "john@example.com", role: "Admin", bio: "Building great products one task at a time." });
+  
+  const [profile, setProfile] = useState({ 
+    name: "User", 
+    email: "user@example.com", 
+    role: "User", 
+    bio: "Building great products one task at a time." 
+  });
+
+  // Update profile when session is available
+  useEffect(() => {
+    if (session?.user) {
+      setProfile(prev => ({
+        ...prev,
+        name: session.user?.name || prev.name,
+        email: session.user?.email || prev.email,
+        role: (session.user as any)?.role || prev.role,
+      }));
+    }
+  }, [session]);
 
   function handleSave() {
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   }
+
+  const userInitials = profile.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <PageShell>
@@ -148,12 +175,21 @@ export default function SettingsPage() {
               {/* Avatar */}
               <div className="flex items-center gap-5">
                 <div className="relative">
-                  <div
-                    className="w-18 h-18 rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-lg"
-                    style={{ background: "var(--brand-gradient)", width: 72, height: 72 }}
-                  >
-                    JD
-                  </div>
+                  {session?.user?.image ? (
+                    <img
+                      src={session.user.image}
+                      alt={profile.name}
+                      className="w-18 h-18 rounded-2xl object-cover shadow-lg"
+                      style={{ width: 72, height: 72 }}
+                    />
+                  ) : (
+                    <div
+                      className="w-18 h-18 rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-lg"
+                      style={{ background: "var(--brand-gradient)", width: 72, height: 72 }}
+                    >
+                      {userInitials}
+                    </div>
+                  )}
                   <button
                     className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full flex items-center justify-center text-white shadow-md"
                     style={{ background: "var(--brand-gradient)" }}
