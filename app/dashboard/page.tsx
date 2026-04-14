@@ -13,6 +13,7 @@ import TaskSkeleton from "@/components/TaskSkeleton";
 import EmptyState from "@/components/EmptyState";
 import Toast from "@/components/Toast";
 import Footer from "@/components/Footer";
+import AIAssistant from "@/components/AIAssistant";
 
 import {
   Plus,
@@ -365,6 +366,9 @@ export default function DashboardPage() {
 
       {/* Toasts */}
       <Toast toasts={toasts} onDismiss={dismissToast} />
+
+      {/* AI Assistant */}
+      <AIAssistant tasks={tasks} />
     </div>
   );
 }

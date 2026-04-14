@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   CheckSquare,
@@ -11,6 +12,7 @@ import {
   Users,
   FolderKanban,
   Bell,
+  LogOut,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -29,6 +31,8 @@ interface SidebarProps {
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   return (
     <>
@@ -92,7 +96,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto overflow-x-hidden">
           <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-white/25">
             Navigation
           </p>
@@ -109,7 +113,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 className={[
                   "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150",
                   active
-                    ? "bg-white/10 text-white"
+                    ? "bg-white/10 text-white shadow-sm"
                     : "text-white/55 hover:bg-white/5 hover:text-white/90",
                 ].join(" ")}
                 aria-current={active ? "page" : undefined}
@@ -125,22 +129,41 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         </nav>
 
         {/* Bottom user section */}
-        <div className="px-3 py-3 border-t border-white/5 shrink-0">
-
+        <div className="px-3 py-3 border-t border-white/5 shrink-0 space-y-2">
           {/* User row */}
-          <div className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/5 cursor-pointer transition-colors">
-            <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
-              style={{ background: "var(--brand-gradient)" }}
-            >
-              U
-            </div>
+          <div className="flex items-center gap-3 px-2 py-2 rounded-xl group hover:bg-white/5 transition-colors">
+            {user?.image ? (
+              <img
+                src={user.image}
+                alt={user.name || "User"}
+                className="w-8 h-8 rounded-full shrink-0 ring-1 ring-white/10"
+              />
+            ) : (
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
+                style={{ background: "var(--brand-gradient)" }}
+              >
+                {user?.name?.[0]?.toUpperCase() || "U"}
+              </div>
+            )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-white truncate">User</p>
-              <p className="text-[10px] text-white/35 truncate">user@example.com</p>
+              <p className="text-xs font-semibold text-white truncate">
+                {user?.name || "Guest"}
+              </p>
+              <p className="text-[10px] text-white/35 truncate">
+                {user?.email || "No email"}
+              </p>
             </div>
-            <div className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Online" />
+            <div className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.5)]" title="Online" />
           </div>
+
+          <button
+            onClick={() => signOut({ callbackUrl: "/login" })}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:bg-red-500/10 transition-colors group"
+          >
+            <LogOut size={16} className="group-hover:-translate-x-0.5 transition-transform" />
+            Sign Out
+          </button>
         </div>
       </aside>
     </>
